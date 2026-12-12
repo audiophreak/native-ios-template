@@ -15,6 +15,7 @@ application, and it never contains or rewrites a web file.
 
 ## Working agreement
 
+- These rules supplement any global agent instructions (personal or organizational). Where both apply, follow the stricter one; nothing here relaxes a broader control unless its owner explicitly approved that.
 - Plan first for anything beyond a trivial fix; wait for approval on breaking changes.
 - Keep changes small. Do not add, upgrade or remove dependencies without approval; pin exact versions (`pyproject.toml`,
   `uv.lock`, the Swift packages and their `Package.resolved`) and keep the two-week release-age rule (`docs/dependencies.md`).
@@ -32,6 +33,13 @@ application, and it never contains or rewrites a web file.
 - Release is https only, with no App Transport Security exception; Debug may use `NSAllowsLocalNetworking`. Certificate
   validation is never disabled or pinned. The session token is only ever in the Keychain.
 - No `_tasks`, `_migrations` or `_jinja_extensions` in `copier.yml` (they would need `--trust`).
+- `ios/AGENTS.md` carries the project workspace rules ("Project workspace and artifacts"), self-contained because a web
+  release without them may be paired with this one. The layer shares the project's repository and workspace: never
+  render a Git repository, a workspace directory or anything outside `ios/` and `.copier-answers.ios.yml`. The rules
+  hold in both layouts, name no generator CLI and no personal directory; a test enforces this. The authoritative
+  standard is maintained in the developer-platform repository (`docs/workspace-standard.md`).
+- Scripts keep Xcode, Swift Package Manager, simulator, signing and Keychain conventions; build products stay in the
+  ignored `ios/.derived-data/`. Log locations are configurable (`PROJECT_ARTIFACTS_DIR` for the end-to-end scenario).
 
 ## Destructive commands
 

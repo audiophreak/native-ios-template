@@ -52,6 +52,14 @@ the app's `EndToEndTests` on the simulator: sign in, token in the Keychain, sess
 account is refused, then it **restarts the web server and the database**, relaunches (still signed in), deletes, signs
 out, and checks the old token now gets `401`. It prints no secret.
 
+## Build output and logs
+
+Build products go to `ios/.derived-data/` (ignored, regenerable). The end-to-end scenario prints where its logs are: a
+new timestamped directory in the system temporary directory, or inside `PROJECT_ARTIFACTS_DIR` if you set it to an
+existing directory, for example `PROJECT_ARTIFACTS_DIR=../artifacts node ios/scripts/e2e.mjs` when this repository is the
+`repo/` directory of a project workspace. The script only checks that the directory exists; choosing an approved
+location (normally the workspace's `artifacts/`) is up to you. Signing, simulators and Xcode caches stay in Xcode's own locations.
+
 ## Device signing
 
 Choose your team in Xcode (Signing & Capabilities) on your machine; nothing about it is committed. Set your own

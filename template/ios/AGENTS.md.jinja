@@ -28,8 +28,29 @@ are in `../AGENTS.md`.
 - `sh scripts/check-contract.sh`, `sh scripts/check-static.sh`, `sh scripts/check-release-config.sh`.
 - `node scripts/e2e.mjs`: the real scenario (web server, database, Better Auth, simulator). See `README.md`.
 
+## Project workspace and artifacts
+
+This layer is part of the project's one Git repository (the directory above `ios/`) and shares that project's
+workspace. It never gets its own Git repository, project root or workspace directories.
+
+- The project's repository may be the `repo/` directory of a project workspace whose other directories (`private/`,
+  `state/`, `artifacts/`, `cache/`) are outside Git, or it may stand alone. Either way, nothing from this layer goes
+  outside the repository unless the person chose the location; ask before creating any directory outside it.
+- Build products stay in the ignored `ios/.derived-data/` (regenerable; safe to delete). Xcode's own DerivedData, Swift
+  Package Manager caches, simulators, signing identities, provisioning profiles and the Keychain stay where Xcode and
+  macOS keep them: never copy them into the repository or the workspace.
+- Logs: `node scripts/e2e.mjs` writes into a new timestamped directory inside `PROJECT_ARTIFACTS_DIR` when that variable
+  is set, otherwise into the system temporary directory, and prints the path. The script checks only that the
+  configured location is an existing directory; it does not restrict where that directory is. Use only a destination
+  the project owner has approved (in a project workspace, its `artifacts/`): keeping artifacts inside the workspace is
+  a rule you follow, not something the script enforces. The Release check keeps its build log with the build products. Never commit logs or
+  `.xcresult` bundles, and never put a token, password or signing material in a log or report.
+- Scripts take locations from arguments or environment variables, never from a hardcoded personal path, and keep the
+  true exit status. Cleanup is explicitly scoped and reviewable; no unattended deletion.
+
 ## Rules
 
+- These rules supplement any global agent instructions (personal or organizational). Where both apply, follow the stricter one; nothing here relaxes a broader control unless its owner explicitly approved that.
 - **The contract is the web project's.** Never hand-write request or response types; change the API in the web part,
   regenerate its contract, sync, regenerate the client. Unknown response fields are ignored; problem `code`s are strings.
 - **The session token is a credential.** It lives in the Keychain only (`KeychainTokenStore`, unlocked-only, this

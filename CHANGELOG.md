@@ -2,7 +2,21 @@
 
 Versions are git tags (`vMAJOR.MINOR.PATCH`). In 0.x, a minor bump may be breaking.
 
-## Unreleased
+## 0.1.2
+
+Released with web-core-template 0.7.2; pairs with web `>=0.7.0,<0.8.0` as before. Generated
+documentation and one script; no Swift, Xcode project, dependency or contract change.
+
+- Generated `ios/AGENTS.md`: a self-contained "Project workspace and artifacts" section (the layer shares the project's
+  one repository and workspace and never gets its own; build products in the ignored `ios/.derived-data/`; Xcode,
+  Swift Package Manager, simulators, signing and the Keychain stay in their native locations; configurable log
+  location; no unattended deletion), and a "Rules" line that the layer's rules supplement global agent instructions.
+- Generated `ios/README.md`: "Build output and logs".
+- `ios/scripts/e2e.mjs`: logs go to a new timestamped directory inside `PROJECT_ARTIFACTS_DIR` when it names an existing
+  directory (otherwise the system temporary directory, as before) and the path is printed. A value that is not an
+  existing directory is refused (exit 2) before anything runs. That is the only check: the script does not restrict
+  where the directory is; the documentation asks for an owner-approved location such as the workspace's `artifacts/`.
+- `AGENTS.md` (this repository): the workspace and precedence rules. `tests/test_workspace_rules.py` covers them.
 
 Repository changes for public distribution, and one fix in generated projects: `ios/scripts/check-release-config.sh`
 now prints the compiler `error:` lines before the tail of a failed Release build. With Xcode 26.6 the log ends in a
