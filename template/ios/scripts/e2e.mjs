@@ -9,7 +9,7 @@
 // are random and exist only in this process. `--down` stops the database at the end (the volume is kept).
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -40,7 +40,17 @@ function freePort() {
   });
 }
 
-const logDirectory = mkdtempSync(join(tmpdir(), "ios-e2e-"));
+// Logs go to a new timestamped directory inside PROJECT_ARTIFACTS_DIR when it is set, otherwise inside the system
+// temporary directory. The path is printed either way. Only the existence of the configured directory is checked: where
+// it is (normally a project workspace's artifacts/) is the user's choice and is not restricted here.
+const artifactsDirectory = process.env.PROJECT_ARTIFACTS_DIR;
+if (artifactsDirectory && !(existsSync(artifactsDirectory) && statSync(artifactsDirectory).isDirectory())) {
+  console.error(`[e2e] FAILED: PROJECT_ARTIFACTS_DIR is not an existing directory: ${artifactsDirectory}`);
+  process.exit(2);
+}
+const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+const logDirectory = mkdtempSync(join(artifactsDirectory ? resolve(artifactsDirectory) : tmpdir(), `ios-e2e-${stamp}-`));
+say(`logs: ${logDirectory}`);
 let server = null;
 let serverLog = "";
 
